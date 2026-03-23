@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FSPTech Admin Dashboard | Modern CMS</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for stats -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #f0f4fc;
+            color: #1e2a44;
+            overflow-x: hidden;
+        }
+
+        /* ADMIN LAYOUT */
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR - modern dark */
+        .sidebar {
+            width: 280px;
+            background: #0f1e2f;
+            backdrop-filter: blur(4px);
+            color: #e0edff;
+            transition: all 0.3s;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 20;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar-header {
+            padding: 28px 24px;
+            border-bottom: 1px solid #253f60;
+        }
+        .sidebar-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #9bc0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sidebar-header p {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 6px;
+        }
+
+        .sidebar-nav {
+            padding: 24px 0;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 24px;
+            margin: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #cbdff5;
+            font-weight: 500;
+        }
+        .nav-item i {
+            width: 26px;
+            font-size: 1.2rem;
+        }
+        .nav-item.active {
+            background: #2b6ef0;
+            color: white;
+            box-shadow: 0 8px 18px -6px #1f4fbf;
+        }
+        .nav-item:hover:not(.active) {
+            background: #1e3857;
+            color: white;
+        }
+
+        /* main content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 28px 32px;
+            transition: all 0.3s;
+        }
+
+        /* top bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .page-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #102b44;
+        }
+        .admin-badge {
+            background: white;
+            padding: 8px 24px;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #dce5f2;
+            font-weight: 500;
+        }
+
+        /* cards & tables */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+            border: 1px solid #eef2fa;
+            transition: 0.2s;
+        }
+        .stat-card h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5a7192;
+        }
+        .stat-number {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #0f2c48;
+            margin: 8px 0;
+        }
+        .management-panel {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.04);
+            border: 1px solid #eef2fc;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+        .btn-primary-sm {
+            background: #0a1b30;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary-sm:hover {
+            background: #2b6ef0;
+            transform: translateY(-2px);
+        }
+        .btn-outline-sm {
+            background: transparent;
+            border: 1px solid #c7d6f0;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            text-align: left;
+            padding: 14px 8px;
+            border-bottom: 1px solid #ecf1f8;
+        }
+        .data-table th {
+            font-weight: 600;
+            color: #3f5780;
+        }
+        .action-icons i {
+            margin: 0 8px;
+            cursor: pointer;
+            color: #61799e;
+            transition: 0.2s;
+        }
+        .action-icons i:hover {
+            color: #2b6ef0;
+        }
+        .badge {
+            background: #eaf2ff;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-container {
+            background: white;
+            width: 90%;
+            max-width: 550px;
+            border-radius: 40px;
+            padding: 28px 32px;
+            box-shadow: 0 40px 50px rgba(0,0,0,0.2);
+        }
+        .modal-container input, .modal-container textarea, .modal-container select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #cfdef5;
+            border-radius: 28px;
+            margin: 10px 0;
+            font-family: inherit;
+        }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-top: 24px;
+        }
+        @media (max-width: 800px) {
+            .sidebar { transform: translateX(-100%); position: fixed; }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .menu-toggle { display: block; background: #0f1e2f; color: white; border: none; padding: 10px 16px; border-radius: 40px; }
+        }
+        .menu-toggle { display: none; }
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e2f44;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            z-index: 1100;
+            font-weight: 500;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>FSP<span style="color:#2b6ef0;">Tech</span> Admin</h2>
+            <p>Content management system</p>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-item active" data-section="dashboard"><i class="fas fa-chart-line"></i> Dashboard</div>
+            <div class="nav-item" data-section="blogs"><i class="fas fa-newspaper"></i> Blogs</div>
+            <div class="nav-item" data-section="services"><i class="fas fa-cogs"></i> Services</div>
+            <div class="nav-item" data-section="testimonials"><i class="fas fa-comment-dots"></i> Testimonials</div>
+            <div class="nav-item" data-section="contacts"><i class="fas fa-envelope"></i> Contact messages</div>
+            <div class="nav-item" data-section="view-site"><i class="fas fa-globe"></i> View Website</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="top-bar">
+            <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i> Menu</button>
+            <h1 class="page-title" id="mainTitle">Dashboard</h1>
+            <div class="admin-badge"><i class="fas fa-user-shield"></i> Admin · FSPTech</div>
+        </div>
+
+        <!-- Dynamic sections -->
+        <div id="dashboardSection" class="admin-section">
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="management-panel">
+                <div class="panel-header"><h3>Recent activity</h3><i class="fas fa-clock"></i></div>
+                <canvas id="contentChart" width="400" height="180" style="max-height: 220px; width:100%"></canvas>
+                <p style="margin-top: 20px; color:#3f5780;">Quick actions: Use sidebar to manage blogs, services and testimonials dynamically.</p>
+            </div>
+        </div>
+
+        <div id="blogsSection" class="admin-section" style="display:none;">
+            <div class="management-panel">
+                <div class="panel-header"><h3>Manage Blog Posts</h3><button class="btn-primary-sm" id="addBlogBtn"><i class="fas fa-plus"></i> New blog</button></div>
+                <table class="data-table" id="blogsTable">
+                    <thead><tr><th>Title</th><th>Date</th><th>Image</th><th style="width:80px">Actions</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="servicesSection" class="admin-section" style="display:none;">
+            <div class="management-panel">
+                <div class="panel-header"><h3>Manage Services</h3><button class="btn-primary-sm" id="addServiceBtn"><i class="fas fa-plus"></i> New service</button></div>
+                <table class="data-table" id="servicesTable"><thead><tr><th>Icon</th><th>Title</th><th>Description</th><th>Actions</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <div id="testimonialsSection" class="admin-section" style="display:none;">
+            <div class="management-panel">
+                <div class="panel-header"><h3>Manage Testimonials</h3><button class="btn-primary-sm" id="addTestimonialBtn"><i class="fas fa-plus"></i> New testimonial</button></div>
+                <table class="data-table" id="testimonialsTable"><thead><tr><th>Name</th><th>Role</th><th>Quote</th><th>Actions</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <div id="contactsSection" class="admin-section" style="display:none;">
+            <div class="management-panel">
+                <div class="panel-header"><h3>Contact Submissions</h3></div>
+                <table class="data-table" id="contactsTable"><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th><th>Action</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL for forms -->
+<div id="dynamicModal" class="modal-overlay">
+    <div class="modal-container">
+        <h3 id="modalTitle">Add Item</h3>
+        <div id="modalBody"></div>
+        <div class="form-actions">
+            <button class="btn-outline-sm" id="modalCancel">Cancel</button>
+            <button class="btn-primary-sm" id="modalConfirm">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA MODELS (localStorage) ----------
+    let blogs = [];
+    let services = [];
+    let testimonials = [];
+    let contacts = []; // dummy contacts
+
+    // Helper: save & load
+    function loadData() {
+        blogs = JSON.parse(localStorage.getItem('fsptech_blogs')) || [
+            { id: '1', title: 'Cloud Automation Trends 2025', description: 'Explore how cloud automation is reshaping IT operations.', date: 'Feb 10, 2025', imageUrl: 'https://picsum.photos/360/200?random=1' },
+            { id: '2', title: 'IoT Security Best Practices', description: 'Connected devices need robust security. Learn our framework.', date: 'Jan 28, 2025', imageUrl: 'https://picsum.photos/360/200?random=2' },
+            { id: '3', title: 'ETL Modernization with AI', description: 'How machine learning transforms legacy ETL pipelines.', date: 'Jan 15, 2025', imageUrl: 'https://picsum.photos/360/200?random=3' },
+            { id: '4', title: 'Agile in IT Staffing', description: 'Applying agile principles to recruitment helps build dream teams.', date: 'Dec 22, 2024', imageUrl: 'https://picsum.photos/360/200?random=4' }
+        ];
+        services = JSON.parse(localStorage.getItem('fsptech_services')) || [
+            { id: 's1', title: 'IoT Solutions', description: 'From data to insights to action. We deliver the power of IoT.', icon: 'fa-microchip' },
+            { id: 's2', title: 'Enterprise Service Management', description: 'Optimize workflows for better efficiency & happier customers.', icon: 'fa-diagram-project' },
+            { id: 's3', title: 'ETL Consulting', description: 'Data silos to clarity: ETL experts help select tools, optimize processes.', icon: 'fa-database' },
+            { id: 's4', title: 'IT Recruitment & Staffing', description: 'Connecting Leaders & Talent. Build your dream workforce.', icon: 'fa-people-group' }
+        ];
+        testimonials = JSON.parse(localStorage.getItem('fsptech_testimonials')) || [
+            { id: 't1', name: 'Ronak P', role: 'React.js Developer', text: 'As a React.js developer, I couldn’t be happier with my role. The challenging projects, supportive team make it ideal.', avatar: 'RP' },
+            { id: 't2', name: 'Karpagam R', role: 'ETL Tester', text: 'Joining as an ETL tester has been a game-changer. Working for a renowned Fintech company, exceeded expectations.', avatar: 'KR' },
+            { id: 't3', name: 'Alex M.', role: 'DevOps Engineer', text: 'Supportive environment, opportunities for growth, collaborative culture make it rewarding.', avatar: 'AM' }
+        ];
+        contacts = JSON.parse(localStorage.getItem('fsptech_contacts')) || [
+            { id: 'c1', name: 'John Carter', email: 'john@example.com', message: 'Interested in IoT solutions', date: '2025-03-01' },
+            { id: 'c2', name: 'Sarah Lee', email: 'sarah@tech.com', message: 'Need ETL consulting for fintech', date: '2025-03-10' }
+        ];
+    }
+
+    function saveAll() {
+        localStorage.setItem('fsptech_blogs', JSON.stringify(blogs));
+        localStorage.setItem('fsptech_services', JSON.stringify(services));
+        localStorage.setItem('fsptech_testimonials', JSON.stringify(testimonials));
+        localStorage.setItem('fsptech_contacts', JSON.stringify(contacts));
+    }
+
+    // Helper: generate new ID
+    function genId(prefix) { return prefix + Date.now() + '-' + Math.floor(Math.random() * 1000); }
+
+    // toast
+    function showToast(msg, isError = false) {
+        let toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    // RENDER FUNCTIONS
+    function renderDashboard() {
+        const statsGrid = document.getElementById('statsGrid');
+        statsGrid.innerHTML = `
+            <div class="stat-card"><h4>Total Blogs</h4><div class="stat-number">${blogs.length}</div></div>
+            <div class="stat-card"><h4>Services</h4><div class="stat-number">${services.length}</div></div>
+            <div class="stat-card"><h4>Testimonials</h4><div class="stat-number">${testimonials.length}</div></div>
+            <div class="stat-card"><h4>Contact Messages</h4><div class="stat-number">${contacts.length}</div></div>
+        `;
+        // chart.js: show counts per type
+        const ctx = document.getElementById('contentChart')?.getContext('2d');
+        if (window.contentChartInstance) window.contentChartInstance.destroy();
+        if(ctx) {
+            window.contentChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: ['Blogs', 'Services', 'Testimonials', 'Messages'], datasets: [{ label: 'Content count', data: [blogs.length, services.length, testimonials.length, contacts.length], backgroundColor: '#2b6ef0', borderRadius: 12 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+            });
+        }
+    }
+
+    function renderBlogsTable() {
+        const tbody = document.querySelector('#blogsTable tbody');
+        tbody.innerHTML = blogs.map(blog => `
+            <tr>
+                <td><strong>${escapeHtml(blog.title)}</strong><br><small>${escapeHtml(blog.description.substring(0,60))}...</small></td>
+                <td>${blog.date}</td>
+                <td><img src="${blog.imageUrl}" style="width:50px;height:40px;object-fit:cover;border-radius:8px;"></td>
+                <td class="action-icons"><i class="fas fa-edit" data-id="${blog.id}" data-type="blog"></i> <i class="fas fa-trash-alt" data-id="${blog.id}" data-type="blog"></i></td>
+            </tr>
+        `).join('');
+        attachActionEvents();
+    }
+
+    function renderServicesTable() {
+        const tbody = document.querySelector('#servicesTable tbody');
+        tbody.innerHTML = services.map(service => `
+            <tr><td><i class="fas ${service.icon}" style="font-size:1.3rem; color:#2b6ef0;"></i></td>
+            <td><strong>${escapeHtml(service.title)}</strong></td><td>${escapeHtml(service.description.substring(0,60))}</td>
+            <td class="action-icons"><i class="fas fa-edit" data-id="${service.id}" data-type="service"></i> <i class="fas fa-trash-alt" data-id="${service.id}" data-type="service"></i></td></tr>
+        `).join('');
+        attachActionEvents();
+    }
+
+    function renderTestimonialsTable() {
+        const tbody = document.querySelector('#testimonialsTable tbody');
+        tbody.innerHTML = testimonials.map(t => `
+            <tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.role)}</td><td>${escapeHtml(t.text.substring(0,70))}...</td>
+            <td class="action-icons"><i class="fas fa-edit" data-id="${t.id}" data-type="testimonial"></i> <i class="fas fa-trash-alt" data-id="${t.id}" data-type="testimonial"></i></td></tr>
+        `).join('');
+        attachActionEvents();
+    }
+
+    function renderContactsTable() {
+        const tbody = document.querySelector('#contactsTable tbody');
+        tbody.innerHTML = contacts.map(c => `
+            <tr><td>${escapeHtml(c.name)}</td><td>${c.email}</td><td>${escapeHtml(c.message.substring(0,50))}</td><td>${c.date}</td>
+            <td class="action-icons"><i class="fas fa-trash-alt" data-id="${c.id}" data-type="contact"></i></td></tr>
+        `).join('');
+        attachActionEvents();
+    }
+
+    function attachActionEvents() {
+        document.querySelectorAll('.action-icons i.fa-edit').forEach(btn => {
+            btn.onclick = (e) => {
+                const id = btn.getAttribute('data-id');
+                const type = btn.getAttribute('data-type');
+                openEditModal(type, id);
+            };
+        });
+        document.querySelectorAll('.action-icons i.fa-trash-alt').forEach(btn => {
+            btn.onclick = (e) => {
+                const id = btn.getAttribute('data-id');
+                const type = btn.getAttribute('data-type');
+                if(confirm(`Delete this ${type}?`)) {
+                    if(type === 'blog') blogs = blogs.filter(b => b.id !== id);
+                    else if(type === 'service') services = services.filter(s => s.id !== id);
+                    else if(type === 'testimonial') testimonials = testimonials.filter(t => t.id !== id);
+                    else if(type === 'contact') contacts = contacts.filter(c => c.id !== id);
+                    saveAll();
+                    refreshCurrentSection();
+                    showToast(`${type} deleted`);
+                }
+            };
+        });
+    }
+
+    function openEditModal(type, id) {
+        let item = null;
+        if(type === 'blog') item = blogs.find(b => b.id === id);
+        else if(type === 'service') item = services.find(s => s.id === id);
+        else if(type === 'testimonial') item = testimonials.find(t => t.id === id);
+        if(!item) return;
+        const modal = document.getElementById('dynamicModal');
+        document.getElementById('modalTitle').innerText = `Edit ${type}`;
+        let fields = '';
+        if(type === 'blog') {
+            fields = `<input id="modal_title" value="${escapeHtml(item.title)}" placeholder="Title"><textarea id="modal_desc" placeholder="Description">${escapeHtml(item.description)}</textarea><input id="modal_date" value="${item.date}" placeholder="Date"><input id="modal_img" value="${item.imageUrl}" placeholder="Image URL">`;
+        } else if(type === 'service') {
+            fields = `<input id="modal_title" value="${escapeHtml(item.title)}" placeholder="Title"><textarea id="modal_desc" placeholder="Description">${escapeHtml(item.description)}</textarea><input id="modal_icon" value="${item.icon}" placeholder="Icon class (ex: fa-microchip)">`;
+        } else if(type === 'testimonial') {
+            fields = `<input id="modal_name" value="${escapeHtml(item.name)}" placeholder="Name"><input id="modal_role" value="${escapeHtml(item.role)}" placeholder="Role"><textarea id="modal_text" placeholder="Quote">${escapeHtml(item.text)}</textarea>`;
+        }
+        document.getElementById('modalBody').innerHTML = fields;
+        modal.classList.add('active');
+        const confirmBtn = document.getElementById('modalConfirm');
+        const cancelBtn = document.getElementById('modalCancel');
+        const saveHandler = () => {
+            if(type === 'blog') {
+                item.title = document.getElementById('modal_title').value;
+                item.description = document.getElementById('modal_desc').value;
+                item.date = document.getElementById('modal_date').value;
+                item.imageUrl = document.getElementById('modal_img').value;
+            } else if(type === 'service') {
+                item.title = document.getElementById('modal_title').value;
+                item.description = document.getElementById('modal_desc').value;
+                item.icon = document.getElementById('modal_icon').value;
+            } else if(type === 'testimonial') {
+                item.name = document.getElementById('modal_name').value;
+                item.role = document.getElementById('modal_role').value;
+                item.text = document.getElementById('modal_text').value;
+            }
+            saveAll();
+            refreshCurrentSection();
+            modal.classList.remove('active');
+            showToast(`${type} updated`);
+            confirmBtn.removeEventListener('click', saveHandler);
+        };
+        confirmBtn.onclick = saveHandler;
+        cancelBtn.onclick = () => { modal.classList.remove('active'); confirmBtn.onclick = null; };
+    }
+
+    function openAddModal(type) {
+        const modal = document.getElementById('dynamicModal');
+        document.getElementById('modalTitle').innerText = `Add New ${type}`;
+        let fields = '';
+        if(type === 'blog') fields = `<input id="modal_title" placeholder="Title"><textarea id="modal_desc" placeholder="Description"></textarea><input id="modal_date" placeholder="Date (e.g., Mar 20, 2025)"><input id="modal_img" placeholder="Image URL" value="https://picsum.photos/360/200?random=99">`;
+        else if(type === 'service') fields = `<input id="modal_title" placeholder="Service title"><textarea id="modal_desc" placeholder="Description"></textarea><input id="modal_icon" placeholder="Icon class (fa-microchip)" value="fa-microchip">`;
+        else if(type === 'testimonial') fields = `<input id="modal_name" placeholder="Full name"><input id="modal_role" placeholder="Role"><textarea id="modal_text" placeholder="Testimonial text"></textarea>`;
+        document.getElementById('modalBody').innerHTML = fields;
+        modal.classList.add('active');
+        const confirmBtn = document.getElementById('modalConfirm');
+        const cancelBtn = document.getElementById('modalCancel');
+        const addHandler = () => {
+            if(type === 'blog') {
+                const newBlog = { id: genId('b'), title: document.getElementById('modal_title').value, description: document.getElementById('modal_desc').value, date: document.getElementById('modal_date').value || new Date().toLocaleDateString(), imageUrl: document.getElementById('modal_img').value };
+                blogs.push(newBlog);
+            } else if(type === 'service') {
+                const newServ = { id: genId('s'), title: document.getElementById('modal_title').value, description: document.getElementById('modal_desc').value, icon: document.getElementById('modal_icon').value };
+                services.push(newServ);
+            } else if(type === 'testimonial') {
+                const newTest = { id: genId('t'), name: document.getElementById('modal_name').value, role: document.getElementById('modal_role').value, text: document.getElementById('modal_text').value, avatar: document.getElementById('modal_name').value.substring(0,2).toUpperCase() };
+                testimonials.push(newTest);
+            }
+            saveAll();
+            refreshCurrentSection();
+            modal.classList.remove('active');
+            showToast(`${type} added`);
+            confirmBtn.removeEventListener('click', addHandler);
+        };
+        confirmBtn.onclick = addHandler;
+        cancelBtn.onclick = () => { modal.classList.remove('active'); confirmBtn.onclick = null; };
+    }
+
+    function refreshCurrentSection() {
+        const active = document.querySelector('.nav-item.active')?.getAttribute('data-section');
+        if(active === 'dashboard') { renderDashboard(); renderDashboard(); }
+        else if(active === 'blogs') renderBlogsTable();
+        else if(active === 'services') renderServicesTable();
+        else if(active === 'testimonials') renderTestimonialsTable();
+        else if(active === 'contacts') renderContactsTable();
+        if(active !== 'dashboard') renderDashboard(); // keep stats fresh but optional
+    }
+
+    function switchSection(section) {
+        document.querySelectorAll('.admin-section').forEach(sec => sec.style.display = 'none');
+        document.getElementById(`${section}Section`).style.display = 'block';
+        document.getElementById('mainTitle').innerText = section.charAt(0).toUpperCase() + section.slice(1);
+        if(section === 'dashboard') renderDashboard();
+        if(section === 'blogs') renderBlogsTable();
+        if(section === 'services') renderServicesTable();
+        if(section === 'testimonials') renderTestimonialsTable();
+        if(section === 'contacts') renderContactsTable();
+        if(section === 'view-site') window.open('https://www.fsptech.ae/', '_blank');
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Event listeners for sidebar + buttons
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+            const section = item.getAttribute('data-section');
+            if(section === 'view-site') { switchSection('view-site'); return; }
+            switchSection(section);
+            if(window.innerWidth <= 800) document.getElementById('sidebar').classList.remove('mobile-open');
+        });
+    });
+
+    document.getElementById('addBlogBtn')?.addEventListener('click', () => openAddModal('blog'));
+    document.getElementById('addServiceBtn')?.addEventListener('click', () => openAddModal('service'));
+    document.getElementById('addTestimonialBtn')?.addEventListener('click', () => openAddModal('testimonial'));
+
+    document.getElementById('menuToggle')?.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('mobile-open');
+    });
+
+    loadData();
+    renderDashboard();
+    switchSection('dashboard'); // initial
+</script>
+</body>
+</html>
